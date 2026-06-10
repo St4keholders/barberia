@@ -1,0 +1,1959 @@
+<!DOCTYPE html>
+<html lang="es" style="background:#050505;color:#f5f0e0">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BarberKing — Tu Barbería de Confianza</title>
+  <meta name="description" content="BarberKing, la barbería premium donde el estilo se encuentra con la tradición. Agenda tu cita, conoce nuestros precios y visítanos.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Outfit:wght@300;400;500;600&family=Fira+Code:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #050505;
+      --bg-raise: #0c0b09;
+      --fg: #f5f0e0;
+      --gold: #c9a84c;
+      --gold-bright: #e4c76b;
+      --gold-dim: rgba(201, 168, 76, 0.14);
+      --gold-glow: rgba(201, 168, 76, 0.55);
+      --dim: #7a7568;
+      --dim-2: #4a4740;
+      --line: rgba(201, 168, 76, 0.32);
+      --line-strong: rgba(201, 168, 76, 0.7);
+      --hair: rgba(255, 255, 255, 0.08);
+      --sans: 'Outfit', system-ui, sans-serif;
+      --display: 'Playfair Display', 'Georgia', serif;
+      --mono: 'Fira Code', monospace;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--sans);
+      font-weight: 300;
+      overflow-x: hidden;
+      letter-spacing: 0.01em;
+      line-height: 1.5;
+    }
+
+    ::selection { background: var(--gold); color: #050505; }
+    button { font-family: inherit; }
+
+    /* Marble texture overlay */
+    .marble-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 1;
+      background: var(--bg);
+    }
+
+    .marble-bg::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='800' height='800'><filter id='m'><feTurbulence type='fractalNoise' baseFrequency='0.015' numOctaves='5' seed='2'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%25' height='100%25' filter='url(%23m)' opacity='0.15'/></svg>");
+      opacity: 0.6;
+      mix-blend-mode: overlay;
+    }
+
+    .marble-bg::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='1200'><filter id='v'><feTurbulence type='turbulence' baseFrequency='0.003 0.008' numOctaves='3' seed='8'/><feColorMatrix type='matrix' values='0 0 0 0 0.79 0 0 0 0 0.66 0 0 0 0 0.3 0 0 0 0.8 0'/></filter><rect width='100%25' height='100%25' filter='url(%23v)'/></svg>");
+      opacity: 0.06;
+      mix-blend-mode: screen;
+    }
+
+    /* Grain noise (subtle) */
+    .grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 91;
+      opacity: 0.04;
+      mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/></svg>");
+    }
+
+    /* Floating barber tools */
+    .floating-icons {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .float-tool {
+      position: absolute;
+      opacity: 0;
+      animation: floatDrift linear infinite;
+    }
+
+    .float-tool svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .float-tool svg path,
+    .float-tool svg line,
+    .float-tool svg circle,
+    .float-tool svg rect,
+    .float-tool svg ellipse {
+      fill: none;
+      stroke: rgba(201, 168, 76, 0.07);
+      stroke-width: 1;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    @keyframes floatDrift {
+      0% {
+        opacity: 0;
+        transform: translateY(100vh) rotate(0deg);
+      }
+      5% {
+        opacity: 1;
+      }
+      90% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-120px) rotate(360deg);
+      }
+    }
+
+    /* Gold vein accents on sections */
+    .gold-vein {
+      position: absolute;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .gold-vein::before {
+      content: '';
+      position: absolute;
+      width: 300px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(201,168,76,0.12), transparent);
+      transform: rotate(-15deg);
+    }
+
+    .gold-vein::after {
+      content: '';
+      position: absolute;
+      width: 200px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(201,168,76,0.08), transparent);
+      transform: rotate(25deg);
+      top: 40px;
+      left: 60px;
+    }
+
+    /* ============================================
+       HEADER
+       ============================================ */
+    .site-header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 150;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.1rem 3rem;
+      transition: background 0.4s ease, border-color 0.4s ease, backdrop-filter 0.4s ease;
+      border-bottom: 1px solid transparent;
+    }
+
+    .site-header.scrolled {
+      background: rgba(5, 5, 5, 0.85);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom-color: var(--hair);
+    }
+
+    .brand {
+      font-family: var(--display);
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      color: var(--gold);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .brand svg {
+      width: 28px;
+      height: 28px;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 2.25rem;
+    }
+
+    .nav a {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--dim);
+      text-decoration: none;
+      transition: color 0.25s ease;
+    }
+
+    .nav a:hover, .nav a:focus-visible { color: var(--gold); }
+
+    .nav .nav-cta {
+      color: var(--gold);
+      border: 1px solid rgba(201, 168, 76, 0.3);
+      padding: 0.55rem 1.1rem;
+      border-radius: 6px;
+      transition: border-color 0.25s ease, background 0.25s ease, color 0.25s ease;
+    }
+
+    .nav .nav-cta:hover, .nav .nav-cta:focus-visible {
+      border-color: var(--gold);
+      background: var(--gold-dim);
+    }
+
+    a:focus-visible, button:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 3px;
+    }
+
+    /* ============================================
+       HERO
+       ============================================ */
+    .hero {
+      position: relative;
+      width: 100%;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 70% 50% at 50% 40%, rgba(201, 168, 76, 0.06), transparent 70%),
+        var(--bg);
+    }
+
+    .hero-bg-pattern {
+      position: absolute;
+      inset: 0;
+      opacity: 0.03;
+      background-image: repeating-linear-gradient(
+        45deg,
+        transparent,
+        transparent 40px,
+        rgba(201,168,76,0.15) 40px,
+        rgba(201,168,76,0.15) 41px
+      );
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      max-width: 860px;
+      padding: 8rem 3rem 6rem;
+    }
+
+    .hero-icon {
+      width: 120px;
+      height: 120px;
+      margin: 0 auto 2.4rem;
+      animation: float 6s ease-in-out infinite;
+    }
+
+    .hero-icon svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+    }
+
+    .hero-icon svg path,
+    .hero-icon svg line,
+    .hero-icon svg circle,
+    .hero-icon svg rect,
+    .hero-icon svg ellipse,
+    .hero-icon svg polygon {
+      fill: none;
+      stroke: var(--line);
+      stroke-width: 1.2;
+      stroke-linejoin: round;
+      stroke-linecap: round;
+    }
+
+    .hero-icon svg .key {
+      stroke: var(--gold);
+      animation: iconGlow 4s ease-in-out infinite;
+    }
+
+    @keyframes iconGlow {
+      0%, 100% { opacity: 0.6; filter: none; }
+      50% { opacity: 1; filter: drop-shadow(0 0 8px var(--gold-glow)); }
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-12px); }
+    }
+
+    .eyebrow {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.32em;
+      color: var(--dim);
+      margin-bottom: 1.6rem;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: rise 1.2s 0.3s ease forwards;
+    }
+
+    .eyebrow b { color: var(--gold); font-weight: 400; }
+
+    .hero-title {
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: clamp(2.7rem, 7vw, 4.6rem);
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      opacity: 0;
+      transform: translateY(40px);
+      animation: rise 1.4s 0.5s ease forwards;
+    }
+
+    .hero-title em {
+      font-style: italic;
+      color: var(--gold);
+    }
+
+    .hero-sub {
+      margin-top: 1.6rem;
+      max-width: 520px;
+      margin-left: auto;
+      margin-right: auto;
+      font-size: 1rem;
+      color: rgba(245,240,224,0.7);
+      line-height: 1.7;
+      opacity: 0;
+      transform: translateY(30px);
+      animation: rise 1.4s 0.75s ease forwards;
+    }
+
+    .hero-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.7rem;
+      margin-top: 2.6rem;
+      padding: 0.95rem 2rem;
+      background: var(--gold);
+      color: #050505;
+      font-family: var(--sans);
+      font-weight: 600;
+      font-size: 0.92rem;
+      letter-spacing: 0.04em;
+      border: none;
+      border-radius: 8px;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+      opacity: 0;
+      animation: rise 1.4s 1s ease forwards;
+    }
+
+    .hero-cta:hover {
+      background: var(--gold-bright);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(201, 168, 76, 0.25);
+    }
+
+    .hero-cta:active { transform: translateY(0); }
+
+    .scroll-hint {
+      position: absolute;
+      bottom: 2.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.8rem;
+      opacity: 0;
+      animation: rise 1.4s 1.3s ease forwards;
+    }
+
+    .scroll-hint span {
+      font-family: var(--mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--dim);
+    }
+
+    .scroll-line {
+      width: 1px;
+      height: 40px;
+      background: linear-gradient(to bottom, transparent, var(--gold));
+      position: relative;
+      overflow: hidden;
+    }
+
+    .scroll-line::after {
+      content: '';
+      position: absolute;
+      top: -50%; left: 0;
+      width: 100%; height: 50%;
+      background: linear-gradient(to bottom, transparent, var(--fg));
+      animation: scrollDown 1.8s ease-in-out infinite;
+    }
+
+    @keyframes scrollDown {
+      0% { transform: translateY(-100%); }
+      50% { transform: translateY(200%); }
+      100% { transform: translateY(200%); }
+    }
+
+    @keyframes rise {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ============================================
+       SECCIONES COMPARTIDAS
+       ============================================ */
+    section { position: relative; }
+
+    /* Section marble veins */
+    section::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='600'><filter id='sv'><feTurbulence type='turbulence' baseFrequency='0.004 0.012' numOctaves='2' seed='15'/><feColorMatrix type='matrix' values='0 0 0 0 0.79 0 0 0 0 0.66 0 0 0 0 0.3 0 0 0 0.6 0'/></filter><rect width='100%25' height='100%25' filter='url(%23sv)'/></svg>");
+      opacity: 0.035;
+      mix-blend-mode: screen;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 3rem;
+      position: relative;
+      z-index: 2;
+    }
+
+    .section-eyebrow {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.3em;
+      color: var(--dim);
+      margin-bottom: 1.5rem;
+    }
+
+    .section-eyebrow::before { content: '— '; color: var(--gold); }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(34px);
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.in { opacity: 1; transform: translateY(0); }
+    .reveal.d1 { transition-delay: 0.08s; }
+    .reveal.d2 { transition-delay: 0.18s; }
+    .reveal.d3 { transition-delay: 0.28s; }
+    .reveal.d4 { transition-delay: 0.38s; }
+
+    .section-header { margin-bottom: 4rem; max-width: 780px; }
+
+    .section-title {
+      font-family: var(--display);
+      font-size: clamp(2rem, 4vw, 3.4rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.08;
+    }
+
+    .section-title em { font-style: italic; color: var(--gold); }
+
+    .section-lead {
+      margin-top: 1.4rem;
+      font-size: 0.98rem;
+      color: var(--dim);
+      max-width: 580px;
+      line-height: 1.7;
+    }
+
+    /* ============================================
+       CALENDARIO — SECCIÓN PRINCIPAL
+       ============================================ */
+    .agenda {
+      padding: 9rem 0 8rem;
+      border-top: 1px solid #141410;
+      background:
+        radial-gradient(ellipse 50% 45% at 70% 30%, rgba(201,168,76,0.06), transparent 70%),
+        var(--bg);
+    }
+
+    .agenda-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 5rem;
+      align-items: center;
+    }
+
+    .agenda h2 {
+      font-family: var(--display);
+      font-size: clamp(2rem, 3.6vw, 3.2rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.08;
+    }
+
+    .agenda h2 em { font-style: italic; color: var(--gold); }
+
+    .agenda-sub {
+      margin-top: 1.4rem;
+      font-size: 0.96rem;
+      color: var(--dim);
+      line-height: 1.7;
+      max-width: 480px;
+    }
+
+    .agenda-note {
+      margin-top: 1.4rem;
+      font-family: var(--mono);
+      font-size: 0.66rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--dim);
+    }
+
+    /* Calendario interactivo */
+    .calendar {
+      background: var(--bg-raise);
+      border: 1px solid var(--hair);
+      border-radius: 14px;
+      padding: 1.6rem;
+      max-width: 430px;
+      margin-left: auto;
+      width: 100%;
+    }
+
+    .cal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.8rem;
+    }
+
+    .cal-month {
+      font-family: var(--display);
+      font-weight: 600;
+      font-size: 1rem;
+      letter-spacing: 0.01em;
+      flex: 1;
+    }
+
+    .cal-nav {
+      display: flex;
+      gap: 0.4rem;
+    }
+
+    .cal-nav button {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      border: 1px solid var(--hair);
+      background: transparent;
+      color: var(--dim);
+      font-size: 0.9rem;
+      line-height: 1;
+      cursor: pointer;
+      transition: border-color 0.25s ease, color 0.25s ease;
+    }
+
+    .cal-nav button:hover:not(:disabled) { border-color: var(--gold); color: var(--gold); }
+    .cal-nav button:disabled { opacity: 0.3; cursor: not-allowed; }
+
+    .cal-tag {
+      font-family: var(--mono);
+      font-size: 0.6rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+      border: 1px solid rgba(201,168,76,0.25);
+      border-radius: 99px;
+      padding: 0.3rem 0.7rem;
+      white-space: nowrap;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      margin-top: 1.2rem;
+    }
+
+    .dow {
+      font-family: var(--mono);
+      font-size: 0.58rem;
+      letter-spacing: 0.1em;
+      color: var(--dim-2);
+      text-align: center;
+      padding-bottom: 0.4rem;
+    }
+
+    .day {
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--fg);
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+    }
+
+    .day:hover:not(:disabled) { border-color: rgba(201,168,76,0.3); }
+    .day:disabled { color: var(--dim-2); cursor: default; }
+    .day.empty { visibility: hidden; }
+    .day.selected { background: var(--gold); border-color: var(--gold); color: #050505; }
+
+    .cal-slots {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 1.1rem;
+    }
+
+    .slot {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.06em;
+      color: var(--dim);
+      background: transparent;
+      border: 1px solid var(--hair);
+      border-radius: 8px;
+      padding: 0.6rem 0;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+    }
+
+    .slot:hover { border-color: rgba(201,168,76,0.35); color: var(--fg); }
+    .slot.picked { background: var(--gold); border-color: var(--gold); color: #050505; }
+
+    .cal-fields {
+      display: grid;
+      gap: 8px;
+      margin-top: 1.1rem;
+    }
+
+    .cal-input {
+      width: 100%;
+      background: transparent;
+      border: 1px solid var(--hair);
+      border-radius: 8px;
+      padding: 0.72rem 0.9rem;
+      color: var(--fg);
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.04em;
+      transition: border-color 0.2s ease;
+    }
+
+    .cal-input::placeholder { color: var(--dim-2); }
+
+    .cal-input:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+
+    .cal-pick {
+      margin-top: 1rem;
+      min-height: 1.1em;
+      font-family: var(--mono);
+      font-size: 0.64rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--dim);
+    }
+
+    .cal-pick b { color: var(--gold); font-weight: 400; }
+
+    .cal-service-select {
+      margin-top: 1.1rem;
+    }
+
+    .cal-service-select label {
+      font-family: var(--mono);
+      font-size: 0.64rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--dim);
+      display: block;
+      margin-bottom: 0.5rem;
+    }
+
+    .cal-service-select select {
+      width: 100%;
+      background: transparent;
+      border: 1px solid var(--hair);
+      border-radius: 8px;
+      padding: 0.72rem 0.9rem;
+      color: var(--fg);
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.04em;
+      transition: border-color 0.2s ease;
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1L6 6L11 1' stroke='%237a7568' fill='none' stroke-width='1.5'/></svg>");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+    }
+
+    .cal-service-select select:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+
+    .cal-service-select select option {
+      background: #0c0b09;
+      color: var(--fg);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-family: var(--sans);
+      font-size: 0.88rem;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      text-decoration: none;
+      padding: 0.85rem 1.6rem;
+      border-radius: 8px;
+      transition: background 0.25s ease, border-color 0.25s ease, transform 0.25s ease, opacity 0.25s ease;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+
+    .btn:active { transform: translateY(1px); }
+
+    .btn-gold {
+      background: var(--gold);
+      color: #050505;
+      border-color: var(--gold);
+      font-weight: 600;
+    }
+
+    .btn-gold:hover { background: var(--gold-bright); }
+
+    .btn-gold:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      background: var(--gold);
+    }
+
+    .cal-confirm {
+      width: 100%;
+      margin-top: 0.9rem;
+      justify-content: center;
+      font-size: 0.85rem;
+    }
+
+    /* ============================================
+       UBICACIÓN — GOOGLE MAPS
+       ============================================ */
+    .ubicacion {
+      padding: 8rem 0;
+      border-top: 1px solid var(--hair);
+    }
+
+    .map-wrapper {
+      margin-top: 2.5rem;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--hair);
+      position: relative;
+    }
+
+    .map-wrapper iframe {
+      width: 100%;
+      height: 420px;
+      display: block;
+      filter: grayscale(0.8) brightness(0.7) contrast(1.1);
+      transition: filter 0.5s ease;
+    }
+
+    .map-wrapper:hover iframe {
+      filter: grayscale(0.4) brightness(0.8) contrast(1.05);
+    }
+
+    .map-overlay {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 1.5rem 2rem;
+      background: linear-gradient(transparent, rgba(5,5,5,0.9));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .map-overlay a {
+      pointer-events: all;
+    }
+
+    .map-address {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      color: var(--dim);
+    }
+
+    .map-address b { color: var(--gold); font-weight: 400; }
+
+    .map-link {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+      text-decoration: none;
+      border: 1px solid rgba(201,168,76,0.3);
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }
+
+    .map-link:hover {
+      background: var(--gold-dim);
+      border-color: var(--gold);
+    }
+
+    /* ============================================
+       PRECIOS
+       ============================================ */
+    .precios {
+      padding: 8rem 0;
+      border-top: 1px solid var(--hair);
+      background:
+        radial-gradient(ellipse 60% 40% at 50% 0%, rgba(201,168,76,0.05), transparent 70%),
+        var(--bg);
+    }
+
+    .price-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0;
+      border-top: 1px solid var(--hair);
+    }
+
+    .price-card {
+      padding: 2.5rem 2.5rem 3rem;
+      border-left: 1px solid var(--hair);
+      cursor: default;
+      transition: background 0.4s ease;
+      position: relative;
+    }
+
+    .price-card:first-child { border-left: none; }
+    .price-card:hover { background: rgba(201,168,76,0.02); }
+
+    .price-label {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.2em;
+      color: var(--dim-2);
+      margin-bottom: 2rem;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .price-label span:last-child { color: var(--dim); }
+
+    .price-icon {
+      width: 100%;
+      aspect-ratio: 1;
+      max-width: 180px;
+      margin: 0 auto 2.4rem;
+    }
+
+    .price-icon svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+    }
+
+    .price-icon svg path,
+    .price-icon svg line,
+    .price-icon svg circle,
+    .price-icon svg rect,
+    .price-icon svg ellipse,
+    .price-icon svg polygon {
+      fill: none;
+      stroke: var(--line);
+      stroke-width: 1;
+      stroke-linejoin: round;
+      stroke-linecap: round;
+      transition: stroke 0.4s ease;
+    }
+
+    .price-card:hover .price-icon svg path,
+    .price-card:hover .price-icon svg line,
+    .price-card:hover .price-icon svg circle,
+    .price-card:hover .price-icon svg ellipse {
+      stroke: var(--line-strong);
+    }
+
+    .price-card:hover .price-icon svg .key,
+    .price-card:hover .price-icon svg .key path,
+    .price-card:hover .price-icon svg .key line,
+    .price-card:hover .price-icon svg .key circle,
+    .price-card:hover .price-icon svg .key ellipse {
+      stroke: var(--gold);
+    }
+
+    .price-name {
+      font-family: var(--display);
+      font-size: 1.18rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--fg);
+      margin-bottom: 0.5rem;
+    }
+
+    .price-value {
+      font-family: var(--mono);
+      font-size: 1.5rem;
+      font-weight: 500;
+      color: var(--gold);
+      margin-bottom: 0.75rem;
+    }
+
+    .price-desc {
+      font-size: 0.88rem;
+      color: var(--dim);
+      line-height: 1.65;
+      max-width: 330px;
+    }
+
+    /* Popular badge */
+    .price-card.popular::after {
+      content: 'POPULAR';
+      position: absolute;
+      top: 1.2rem;
+      right: 1.2rem;
+      font-family: var(--mono);
+      font-size: 0.55rem;
+      letter-spacing: 0.2em;
+      color: #050505;
+      background: var(--gold);
+      padding: 0.25rem 0.6rem;
+      border-radius: 99px;
+    }
+
+    /* ============================================
+       HORARIOS
+       ============================================ */
+    .horarios {
+      padding: 8rem 0;
+      border-top: 1px solid var(--hair);
+    }
+
+    .horarios-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: start;
+    }
+
+    .schedule-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .schedule-table tr {
+      border-bottom: 1px solid var(--hair);
+      transition: background 0.3s ease;
+    }
+
+    .schedule-table tr:hover {
+      background: rgba(201,168,76,0.03);
+    }
+
+    .schedule-table td {
+      padding: 1.1rem 0.8rem;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      letter-spacing: 0.06em;
+    }
+
+    .schedule-table td:first-child {
+      color: var(--fg);
+      font-weight: 500;
+    }
+
+    .schedule-table td:last-child {
+      color: var(--dim);
+      text-align: right;
+    }
+
+    .schedule-table tr.closed td:last-child {
+      color: rgba(201,168,76,0.4);
+    }
+
+    .schedule-icon-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2rem;
+    }
+
+    .schedule-icon {
+      width: 260px;
+      height: 260px;
+    }
+
+    .schedule-icon svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+    }
+
+    .schedule-icon svg path,
+    .schedule-icon svg line,
+    .schedule-icon svg circle,
+    .schedule-icon svg rect {
+      fill: none;
+      stroke: var(--line);
+      stroke-width: 1;
+      stroke-linejoin: round;
+      stroke-linecap: round;
+    }
+
+    .schedule-icon svg .key {
+      stroke: var(--gold);
+    }
+
+    .schedule-note {
+      font-family: var(--mono);
+      font-size: 0.66rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--dim);
+      text-align: center;
+      line-height: 1.8;
+    }
+
+    .schedule-note b { color: var(--gold); font-weight: 400; }
+
+    /* Animación reloj */
+    .clock-hand-m {
+      transform-origin: 140px 140px;
+      animation: clockMinute 10s linear infinite;
+    }
+    .clock-hand-h {
+      transform-origin: 140px 140px;
+      animation: clockHour 120s linear infinite;
+    }
+    @keyframes clockMinute { to { transform: rotate(360deg); } }
+    @keyframes clockHour { to { transform: rotate(360deg); } }
+
+    /* ============================================
+       FOOTER
+       ============================================ */
+    .site-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding: 2.4rem 3rem;
+      border-top: 1px solid var(--hair);
+    }
+
+    .footer-meta {
+      font-family: var(--mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--dim);
+    }
+
+    .footer-social {
+      display: flex;
+      gap: 1rem;
+    }
+
+    .footer-social a {
+      width: 36px;
+      height: 36px;
+      border: 1px solid var(--hair);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.25s ease, background 0.25s ease;
+      text-decoration: none;
+    }
+
+    .footer-social a:hover {
+      border-color: var(--gold);
+      background: var(--gold-dim);
+    }
+
+    .footer-social a svg {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: var(--dim);
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: stroke 0.25s ease;
+    }
+
+    .footer-social a:hover svg {
+      stroke: var(--gold);
+    }
+
+    /* ============================================
+       RESPONSIVE
+       ============================================ */
+    @media (max-width: 980px) {
+      .price-grid { grid-template-columns: 1fr; }
+      .price-card { border-left: none; border-top: 1px solid var(--hair); }
+      .price-card:first-child { border-top: none; }
+      .agenda-grid { grid-template-columns: 1fr; gap: 3.5rem; }
+      .calendar { margin-left: 0; }
+      .horarios-grid { grid-template-columns: 1fr; }
+      .schedule-icon-container { order: -1; }
+    }
+
+    @media (max-width: 700px) {
+      .container { padding: 0 1.5rem; }
+      .site-header { padding: 1rem 1.5rem; }
+      .nav { gap: 1.2rem; }
+      .nav a { font-size: 0.6rem; letter-spacing: 0.16em; }
+      .hero-content { padding: 6rem 1.5rem 5rem; }
+      .hero-icon { width: 90px; height: 90px; }
+      .site-footer { padding: 2rem 1.5rem; }
+      .map-wrapper iframe { height: 300px; }
+      .map-overlay { flex-direction: column; gap: 0.8rem; text-align: center; }
+      .cal-slots { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      html { scroll-behavior: auto; }
+      .reveal { opacity: 1; transform: none; }
+    }
+
+    /* Divider decorativo */
+    .gold-divider {
+      width: 60px;
+      height: 2px;
+      background: linear-gradient(90deg, var(--gold), transparent);
+      margin: 1.4rem 0;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="marble-bg"></div>
+  <div class="grain"></div>
+  <div class="floating-icons" id="floatingIcons" aria-hidden="true"></div>
+
+  <!-- ============================================
+       HEADER
+       ============================================ -->
+  <header class="site-header" id="siteHeader">
+    <a class="brand" href="#inicio">
+      <!-- Scissors mini icon -->
+      <svg viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="8" cy="20" r="4" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <circle cx="20" cy="20" r="4" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <line x1="11" y1="17.5" x2="20" y2="5" stroke="currentColor" stroke-width="1.5"/>
+        <line x1="17" y1="17.5" x2="8" y2="5" stroke="currentColor" stroke-width="1.5"/>
+      </svg>
+      BARBERKING
+    </a>
+    <nav class="nav">
+      <a href="#agenda">Agenda</a>
+      <a href="#ubicacion">Ubicación</a>
+      <a href="#precios">Precios</a>
+      <a href="#horarios">Horarios</a>
+      <a class="nav-cta" href="#agenda">Reservar cita</a>
+    </nav>
+  </header>
+
+  <!-- ============================================
+       HERO
+       ============================================ -->
+  <section class="hero" id="inicio" data-fx>
+    <div class="hero-bg-pattern"></div>
+    <div class="hero-content">
+      <!-- SVG line-art: barbershop pole + razor -->
+      <div class="hero-icon" aria-hidden="true">
+        <svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
+          <!-- Barber pole -->
+          <rect x="55" y="20" width="50" height="120" rx="25"/>
+          <ellipse cx="80" cy="20" rx="25" ry="6"/>
+          <ellipse cx="80" cy="140" rx="25" ry="6"/>
+          <!-- Stripes on pole -->
+          <g class="key">
+            <line x1="60" y1="45" x2="100" y2="35"/>
+            <line x1="58" y1="60" x2="102" y2="50"/>
+            <line x1="57" y1="75" x2="103" y2="65"/>
+            <line x1="57" y1="90" x2="103" y2="80"/>
+            <line x1="58" y1="105" x2="102" y2="95"/>
+            <line x1="60" y1="120" x2="100" y2="110"/>
+          </g>
+          <!-- Crown above pole -->
+          <g class="key">
+            <path d="M62 10 L71 0 L80 8 L89 0 L98 10"/>
+          </g>
+          <!-- Sparkles -->
+          <line x1="30" y1="40" x2="30" y2="50"/>
+          <line x1="25" y1="45" x2="35" y2="45"/>
+          <line x1="130" y1="100" x2="130" y2="110"/>
+          <line x1="125" y1="105" x2="135" y2="105"/>
+          <circle cx="40" cy="120" r="2"/>
+          <circle cx="125" cy="35" r="2"/>
+        </svg>
+      </div>
+
+      <div class="eyebrow">Bienvenido a · <b>BarberKing</b></div>
+      <h1 class="hero-title">
+        El arte del <em>corte</em><br>hecho tradición.
+      </h1>
+      <p class="hero-sub">
+        Donde cada detalle importa. Estilo, precisión y la mejor experiencia
+        de barbería que mereces. Agenda tu cita y descubre la diferencia.
+      </p>
+      <a class="hero-cta" href="#agenda">
+        Reservar mi cita →
+      </a>
+    </div>
+
+    <div class="scroll-hint">
+      <span>Explora</span>
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- ============================================
+       AGENDA — CALENDARIO → WHATSAPP
+       ============================================ -->
+  <section class="agenda" id="agenda" data-fx>
+    <div class="container">
+      <div class="agenda-grid">
+        <div class="reveal">
+          <div class="section-eyebrow">Reserva tu cita</div>
+          <h2>Elige tu día<br>y llega como <em>rey</em>.</h2>
+          <div class="gold-divider"></div>
+          <p class="agenda-sub">
+            Selecciona el día, la hora y el servicio que deseas. Al confirmar,
+            tu reserva se enviará directamente a nuestro WhatsApp con todos los detalles.
+            Te confirmaremos en minutos.
+          </p>
+          <div class="agenda-note">Sin compromiso · Confirmación inmediata</div>
+        </div>
+
+        <div class="reveal d2">
+          <div class="calendar">
+            <div class="cal-head">
+              <div class="cal-month" id="calMonth">—</div>
+              <div class="cal-nav">
+                <button type="button" id="calPrev" aria-label="Mes anterior">‹</button>
+                <button type="button" id="calNext" aria-label="Mes siguiente">›</button>
+              </div>
+              <div class="cal-tag">Cita · Barbería</div>
+            </div>
+            <div class="cal-grid" id="calGrid" role="group" aria-label="Selecciona un día"></div>
+            <div class="cal-slots" id="calSlots" role="group" aria-label="Selecciona una hora">
+              <button type="button" class="slot" data-slot="9:00 a.m.">9:00</button>
+              <button type="button" class="slot" data-slot="10:30 a.m.">10:30</button>
+              <button type="button" class="slot" data-slot="12:00 p.m.">12:00</button>
+              <button type="button" class="slot" data-slot="2:00 p.m.">14:00</button>
+              <button type="button" class="slot" data-slot="3:30 p.m.">15:30</button>
+              <button type="button" class="slot" data-slot="5:00 p.m.">17:00</button>
+              <button type="button" class="slot" data-slot="6:30 p.m.">18:30</button>
+              <button type="button" class="slot" data-slot="7:30 p.m.">19:30</button>
+            </div>
+            <div class="cal-service-select">
+              <label for="calService">Servicio</label>
+              <select id="calService">
+                <option value="">— Elige un servicio —</option>
+                <option value="Motilada - $20.000">Motilada — $20.000</option>
+                <option value="Barba - $10.000">Barba — $10.000</option>
+                <option value="Motilada + Barba - $25.000">Motilada + Barba — $25.000</option>
+                <option value="Cejas - $5.000">Cejas — $5.000</option>
+                <option value="Afeitado Clásico - $15.000">Afeitado Clásico — $15.000</option>
+                <option value="Tintura de Cabello - $35.000">Tintura de Cabello — $35.000</option>
+              </select>
+            </div>
+            <div class="cal-fields">
+              <input type="text" id="calName" class="cal-input" placeholder="Tu nombre" autocomplete="name" aria-label="Nombre">
+              <input type="tel" id="calPhone" class="cal-input" placeholder="Tu número de contacto" autocomplete="tel" inputmode="tel" aria-label="Número de contacto">
+            </div>
+            <div class="cal-pick" id="calPick">Elige un día, hora y servicio</div>
+            <button type="button" class="btn btn-gold cal-confirm" id="calConfirm" disabled>
+              Confirmar por WhatsApp →
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================
+       UBICACIÓN
+       ============================================ -->
+  <section class="ubicacion" id="ubicacion" data-fx>
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="section-eyebrow">Encuéntranos</div>
+        <h2 class="section-title">Ven y vive<br>la <em>experiencia</em>.</h2>
+        <div class="gold-divider"></div>
+        <p class="section-lead">
+          Estamos ubicados en un lugar de fácil acceso. Ven a conocernos, disfruta del ambiente
+          y déjate consentir por nuestros barberos expertos.
+        </p>
+      </div>
+      <div class="map-wrapper reveal d1">
+        <iframe
+          src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d15904!2d-75.57!3d6.25!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zNsKwMTUnMDAuMCJOIDc1wrAzNCcxMi4wIlc!5e0!3m2!1ses!2sco!4v1"
+          style="border:0;"
+          allowfullscreen=""
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          title="Ubicación de BarberKing en Google Maps">
+        </iframe>
+        <div class="map-overlay">
+          <div class="map-address">
+            <b>BarberKing</b> · Tu barbería de confianza
+          </div>
+          <a href="https://maps.app.goo.gl/poVQpPjnfn5uhaZ4A" target="_blank" rel="noopener" class="map-link">
+            Abrir en Maps →
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================
+       PRECIOS
+       ============================================ -->
+  <section class="precios" id="precios" data-fx>
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="section-eyebrow">Nuestros servicios</div>
+        <h2 class="section-title">Precios <em>justos</em>,<br>resultados impecables.</h2>
+        <div class="gold-divider"></div>
+        <p class="section-lead">
+          Cada servicio incluye consulta de estilo personalizada, productos premium
+          y la atención que mereces. Sin sorpresas.
+        </p>
+      </div>
+
+      <div class="price-grid">
+
+        <!-- SERVICIO 1: MOTILADA -->
+        <div class="price-card reveal d1 popular">
+          <div class="price-label"><span>01</span><span>CORTE</span></div>
+          <div class="price-icon">
+            <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+              <!-- Scissors -->
+              <g class="key">
+                <circle cx="70" cy="140" r="18"/>
+                <circle cx="130" cy="140" r="18"/>
+                <line x1="82" y1="127" x2="130" y2="60"/>
+                <line x1="118" y1="127" x2="70" y2="60"/>
+              </g>
+              <!-- Hair strands falling -->
+              <path d="M85 50 Q90 30 100 35"/>
+              <path d="M100 45 Q105 25 115 30"/>
+              <path d="M115 50 Q120 30 125 40"/>
+              <!-- Sparkle -->
+              <line x1="150" y1="50" x2="150" y2="62"/>
+              <line x1="144" y1="56" x2="156" y2="56"/>
+              <circle cx="55" cy="55" r="2"/>
+            </svg>
+          </div>
+          <h3 class="price-name">Motilada</h3>
+          <div class="price-value">$20.000</div>
+          <p class="price-desc">
+            Corte personalizado con técnica a tu elección: degradado, clásico,
+            texturizado o lo que necesites. Incluye lavado y estilizado.
+          </p>
+        </div>
+
+        <!-- SERVICIO 2: BARBA -->
+        <div class="price-card reveal d2">
+          <div class="price-label"><span>02</span><span>BARBA</span></div>
+          <div class="price-icon">
+            <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+              <!-- Face outline -->
+              <path d="M100 30 C60 30 45 70 45 100 C45 140 70 170 100 170 C130 170 155 140 155 100 C155 70 140 30 100 30"/>
+              <!-- Beard area -->
+              <g class="key">
+                <path d="M60 110 C60 150 80 168 100 168 C120 168 140 150 140 110"/>
+                <path d="M70 120 Q85 135 100 125 Q115 135 130 120"/>
+                <path d="M75 140 Q90 150 100 145 Q110 150 125 140"/>
+              </g>
+              <!-- Razor on the side -->
+              <rect x="155" y="80" width="8" height="40" rx="2"/>
+              <rect x="153" y="76" width="12" height="8" rx="1"/>
+              <!-- Eyes -->
+              <circle cx="82" cy="80" r="3"/>
+              <circle cx="118" cy="80" r="3"/>
+            </svg>
+          </div>
+          <h3 class="price-name">Barba</h3>
+          <div class="price-value">$10.000</div>
+          <p class="price-desc">
+            Perfilado y delineado de barba con navaja. Incluye toalla caliente
+            y aceite hidratante para un acabado impecable.
+          </p>
+        </div>
+
+        <!-- SERVICIO 3: COMBO -->
+        <div class="price-card reveal d3">
+          <div class="price-label"><span>03</span><span>COMBO</span></div>
+          <div class="price-icon">
+            <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+              <!-- Crown -->
+              <g class="key">
+                <path d="M55 90 L70 55 L85 80 L100 45 L115 80 L130 55 L145 90"/>
+                <line x1="55" y1="90" x2="145" y2="90"/>
+                <rect x="55" y="90" width="90" height="12" rx="2"/>
+              </g>
+              <!-- Comb below -->
+              <rect x="65" y="115" width="70" height="16" rx="3"/>
+              <line x1="75" y1="131" x2="75" y2="150"/>
+              <line x1="85" y1="131" x2="85" y2="150"/>
+              <line x1="95" y1="131" x2="95" y2="150"/>
+              <line x1="105" y1="131" x2="105" y2="150"/>
+              <line x1="115" y1="131" x2="115" y2="150"/>
+              <line x1="125" y1="131" x2="125" y2="150"/>
+              <!-- Stars -->
+              <circle cx="45" cy="60" r="2"/>
+              <circle cx="155" cy="70" r="2"/>
+              <line x1="40" y1="110" x2="40" y2="120"/>
+              <line x1="35" y1="115" x2="45" y2="115"/>
+            </svg>
+          </div>
+          <h3 class="price-name">Motilada + Barba</h3>
+          <div class="price-value">$25.000</div>
+          <p class="price-desc">
+            El combo completo: corte de cabello más arreglo de barba. El paquete
+            más pedido con un descuento especial incluido.
+          </p>
+        </div>
+
+      </div>
+
+      <!-- Segunda fila de precios -->
+      <div class="price-grid" style="border-top: none;">
+
+        <!-- SERVICIO 4: CEJAS -->
+        <div class="price-card reveal d1">
+          <div class="price-label"><span>04</span><span>CEJAS</span></div>
+          <div class="price-icon">
+            <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+              <!-- Eyebrow shapes -->
+              <g class="key">
+                <path d="M40 95 Q60 70 100 85" stroke-width="2.5"/>
+                <path d="M160 95 Q140 70 100 85" stroke-width="2.5"/>
+              </g>
+              <!-- Eye shapes below -->
+              <ellipse cx="70" cy="115" rx="18" ry="10"/>
+              <circle cx="70" cy="115" r="5"/>
+              <ellipse cx="130" cy="115" rx="18" ry="10"/>
+              <circle cx="130" cy="115" r="5"/>
+              <!-- Tweezer -->
+              <line x1="155" y1="60" x2="170" y2="45"/>
+              <line x1="160" y1="60" x2="175" y2="45"/>
+              <path d="M155 60 Q157.5 65 160 60"/>
+            </svg>
+          </div>
+          <h3 class="price-name">Cejas</h3>
+          <div class="price-value">$5.000</div>
+          <p class="price-desc">
+            Perfilado de cejas con cera o pinza para un acabado limpio y definido
+            que enmarca tu mirada perfectamente.
+          </p>
+        </div>
+
+        <!-- SERVICIO 5: AFEITADO CLÁSICO -->
+        <div class="price-card reveal d2">
+          <div class="price-label"><span>05</span><span>AFEITADO</span></div>
+          <div class="price-icon">
+            <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+              <!-- Straight razor -->
+              <g class="key">
+                <rect x="75" y="50" width="50" height="14" rx="2"/>
+                <path d="M125 50 L160 57 L125 64"/>
+                <!-- Blade edge -->
+                <line x1="125" y1="57" x2="165" y2="57" stroke-width="0.5"/>
+              </g>
+              <!-- Shaving foam/brush -->
+              <rect x="80" y="110" width="16" height="50" rx="5"/>
+              <ellipse cx="88" cy="108" rx="14" ry="10"/>
+              <path d="M76 102 Q88 80 100 102"/>
+              <!-- Steam/foam lines -->
+              <path d="M85 90 Q82 80 85 72"/>
+              <path d="M92 88 Q90 78 93 68"/>
+              <!-- Hot towel -->
+              <rect x="115" y="120" width="40" height="25" rx="4"/>
+              <line x1="120" y1="132" x2="150" y2="132"/>
+              <path d="M125 115 Q128 108 131 115"/>
+              <path d="M138 115 Q141 108 144 115"/>
+            </svg>
+          </div>
+          <h3 class="price-name">Afeitado Clásico</h3>
+          <div class="price-value">$15.000</div>
+          <p class="price-desc">
+            Afeitado tradicional con navaja, toalla caliente, espuma artesanal
+            y bálsamo post-afeitado. La experiencia premium.
+          </p>
+        </div>
+
+        <!-- SERVICIO 6: TINTURA -->
+        <div class="price-card reveal d3">
+          <div class="price-label"><span>06</span><span>COLOR</span></div>
+          <div class="price-icon">
+            <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+              <!-- Paint/dye brush -->
+              <g class="key">
+                <rect x="85" y="40" width="30" height="65" rx="4"/>
+                <rect x="80" y="105" width="40" height="15" rx="3"/>
+                <path d="M82 120 Q100 145 118 120"/>
+              </g>
+              <!-- Color drops -->
+              <circle cx="75" cy="145" r="5"/>
+              <circle cx="125" cy="140" r="4"/>
+              <circle cx="95" cy="155" r="3"/>
+              <!-- Bowl -->
+              <path d="M55 160 Q100 185 145 160"/>
+              <line x1="55" y1="160" x2="55" y2="155"/>
+              <line x1="145" y1="160" x2="145" y2="155"/>
+              <line x1="55" y1="155" x2="145" y2="155"/>
+              <!-- Sparkle -->
+              <line x1="150" y1="50" x2="150" y2="60"/>
+              <line x1="145" y1="55" x2="155" y2="55"/>
+              <circle cx="55" cy="55" r="2"/>
+            </svg>
+          </div>
+          <h3 class="price-name">Tintura de Cabello</h3>
+          <div class="price-value">$35.000</div>
+          <p class="price-desc">
+            Tintura profesional con productos de primera. Cubre canas o renueva
+            tu estilo con el color que quieras. Incluye lavado y secado.
+          </p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================
+       HORARIOS
+       ============================================ -->
+  <section class="horarios" id="horarios" data-fx>
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="section-eyebrow">Horario de atención</div>
+        <h2 class="section-title">Siempre listos<br>para <em>atenderte</em>.</h2>
+        <div class="gold-divider"></div>
+        <p class="section-lead">
+          Nos adaptamos a tu ritmo. Abrimos temprano y cerramos tarde
+          para que siempre encuentres un espacio perfecto para ti.
+        </p>
+      </div>
+
+      <div class="horarios-grid">
+        <div class="reveal d1">
+          <table class="schedule-table">
+            <tr>
+              <td>Lunes</td>
+              <td>9:00 AM — 8:00 PM</td>
+            </tr>
+            <tr>
+              <td>Martes</td>
+              <td>9:00 AM — 8:00 PM</td>
+            </tr>
+            <tr>
+              <td>Miércoles</td>
+              <td>9:00 AM — 8:00 PM</td>
+            </tr>
+            <tr>
+              <td>Jueves</td>
+              <td>9:00 AM — 8:00 PM</td>
+            </tr>
+            <tr>
+              <td>Viernes</td>
+              <td>9:00 AM — 9:00 PM</td>
+            </tr>
+            <tr>
+              <td>Sábado</td>
+              <td>8:00 AM — 7:00 PM</td>
+            </tr>
+            <tr class="closed">
+              <td>Domingo</td>
+              <td>Cerrado</td>
+            </tr>
+          </table>
+        </div>
+
+        <div class="schedule-icon-container reveal d2">
+          <!-- Clock SVG -->
+          <div class="schedule-icon" aria-hidden="true">
+            <svg viewBox="0 0 280 280" xmlns="http://www.w3.org/2000/svg">
+              <!-- Clock face -->
+              <circle cx="140" cy="140" r="110"/>
+              <circle cx="140" cy="140" r="105"/>
+              <!-- Hour markers -->
+              <line x1="140" y1="38" x2="140" y2="50"/>
+              <line x1="140" y1="230" x2="140" y2="242"/>
+              <line x1="38" y1="140" x2="50" y2="140"/>
+              <line x1="230" y1="140" x2="242" y2="140"/>
+              <!-- Diagonal markers -->
+              <line x1="208" y1="72" x2="201" y2="82"/>
+              <line x1="208" y1="208" x2="201" y2="198"/>
+              <line x1="72" y1="72" x2="79" y2="82"/>
+              <line x1="72" y1="208" x2="79" y2="198"/>
+              <!-- Clock hands -->
+              <g class="key">
+                <line class="clock-hand-h" x1="140" y1="140" x2="140" y2="85" stroke-width="2.5"/>
+                <line class="clock-hand-m" x1="140" y1="140" x2="140" y2="60" stroke-width="1.5"/>
+              </g>
+              <!-- Center dot -->
+              <circle cx="140" cy="140" r="4" class="key"/>
+              <!-- Crown at top -->
+              <g class="key">
+                <path d="M120 20 L127 8 L134 16 L140 4 L146 16 L153 8 L160 20"/>
+              </g>
+            </svg>
+          </div>
+          <div class="schedule-note">
+            <b>BarberKing</b> — Siempre a tu servicio<br>
+            Festivos: Horario especial · Contáctanos
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================
+       FOOTER
+       ============================================ -->
+  <footer class="site-footer">
+    <a class="brand" href="#inicio" style="font-size:0.9rem;">
+      <svg viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg" style="width:22px;height:22px;">
+        <circle cx="8" cy="20" r="4" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <circle cx="20" cy="20" r="4" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <line x1="11" y1="17.5" x2="20" y2="5" stroke="currentColor" stroke-width="1.5"/>
+        <line x1="17" y1="17.5" x2="8" y2="5" stroke="currentColor" stroke-width="1.5"/>
+      </svg>
+      BARBERKING
+    </a>
+    <span class="footer-meta">Barbería Premium · © 2026</span>
+    <div class="footer-social">
+      <!-- WhatsApp -->
+      <a href="https://wa.me/573025219775?text=Hola%20%F0%9F%91%8B%20Quiero%20información%20sobre%20BarberKing" target="_blank" rel="noopener" aria-label="WhatsApp">
+        <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.832-1.438A9.955 9.955 0 0012 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18a8 8 0 01-4.243-1.214l-.306-.183-2.87.852.852-2.87-.183-.306A8 8 0 1112 20z"/></svg>
+      </a>
+      <!-- Instagram -->
+      <a href="#" target="_blank" rel="noopener" aria-label="Instagram">
+        <svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1.5" fill="currentColor" stroke="none"/></svg>
+      </a>
+    </div>
+  </footer>
+
+  <script>
+    // ============================================
+    // WHATSAPP CONFIG
+    // ============================================
+    const WA_NUMBER = '573025219775';
+    const waUrl = (msg) => `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`;
+
+    // ============================================
+    // HEADER — fondo al hacer scroll
+    // ============================================
+    const header = document.getElementById('siteHeader');
+    function onScroll() {
+      header.classList.toggle('scrolled', window.scrollY > 40);
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    // ============================================
+    // REVEAL ON SCROLL
+    // ============================================
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const revealEls = document.querySelectorAll('.reveal');
+    if ('IntersectionObserver' in window && !reducedMotion) {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('in');
+            io.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.18, rootMargin: '0px 0px -8% 0px' });
+      revealEls.forEach(el => io.observe(el));
+    } else {
+      revealEls.forEach(el => el.classList.add('in'));
+    }
+
+    // ============================================
+    // CALENDARIO INTERACTIVO → WHATSAPP
+    // ============================================
+    const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+    const DIAS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+    const DOW = ['L','M','X','J','V','S','D'];
+    const MAX_MONTHS_AHEAD = 2;
+
+    const calMonthEl = document.getElementById('calMonth');
+    const calGridEl = document.getElementById('calGrid');
+    const calPrevBtn = document.getElementById('calPrev');
+    const calNextBtn = document.getElementById('calNext');
+    const calPickEl = document.getElementById('calPick');
+    const calConfirmBtn = document.getElementById('calConfirm');
+    const slotBtns = document.querySelectorAll('.slot');
+    const nameInput = document.getElementById('calName');
+    const phoneInput = document.getElementById('calPhone');
+    const serviceSelect = document.getElementById('calService');
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    let viewYear = today.getFullYear();
+    let viewMonth = today.getMonth();
+    let selectedDate = null;
+    let selectedSlot = null;
+
+    function monthOffset(y, m) {
+      return (y - today.getFullYear()) * 12 + (m - today.getMonth());
+    }
+
+    function renderCalendar() {
+      calMonthEl.textContent = `${MESES[viewMonth][0].toUpperCase()}${MESES[viewMonth].slice(1)} ${viewYear}`;
+      calGridEl.innerHTML = '';
+
+      DOW.forEach(d => {
+        const el = document.createElement('div');
+        el.className = 'dow';
+        el.textContent = d;
+        calGridEl.appendChild(el);
+      });
+
+      const firstDay = new Date(viewYear, viewMonth, 1);
+      const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+      const offset = (firstDay.getDay() + 6) % 7;
+
+      for (let i = 0; i < offset; i++) {
+        const el = document.createElement('button');
+        el.className = 'day empty';
+        el.disabled = true;
+        el.tabIndex = -1;
+        calGridEl.appendChild(el);
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const date = new Date(viewYear, viewMonth, d);
+        const el = document.createElement('button');
+        el.type = 'button';
+        el.className = 'day';
+        el.textContent = d;
+
+        const isPast = date <= today;
+        const isSunday = date.getDay() === 0;
+
+        if (isPast || isSunday) {
+          el.disabled = true;
+        } else {
+          el.addEventListener('click', () => {
+            selectedDate = date;
+            renderCalendar();
+            updatePick();
+          });
+        }
+
+        if (selectedDate &&
+            selectedDate.getFullYear() === viewYear &&
+            selectedDate.getMonth() === viewMonth &&
+            selectedDate.getDate() === d) {
+          el.classList.add('selected');
+        }
+
+        calGridEl.appendChild(el);
+      }
+
+      calPrevBtn.disabled = monthOffset(viewYear, viewMonth) <= 0;
+      calNextBtn.disabled = monthOffset(viewYear, viewMonth) >= MAX_MONTHS_AHEAD;
+    }
+
+    calPrevBtn.addEventListener('click', () => {
+      if (calPrevBtn.disabled) return;
+      viewMonth--;
+      if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+      renderCalendar();
+    });
+
+    calNextBtn.addEventListener('click', () => {
+      if (calNextBtn.disabled) return;
+      viewMonth++;
+      if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+      renderCalendar();
+    });
+
+    slotBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        slotBtns.forEach(b => b.classList.remove('picked'));
+        btn.classList.add('picked');
+        selectedSlot = btn.dataset.slot;
+        updatePick();
+      });
+    });
+
+    function validPhone(v) { return v.replace(/\D/g, '').length >= 7; }
+
+    nameInput.addEventListener('input', updatePick);
+    phoneInput.addEventListener('input', updatePick);
+    serviceSelect.addEventListener('change', updatePick);
+
+    function updatePick() {
+      const hasName = nameInput.value.trim().length >= 2;
+      const hasPhone = validPhone(phoneInput.value);
+      const hasService = serviceSelect.value !== '';
+      const ready = selectedDate && selectedSlot && hasName && hasPhone && hasService;
+      calConfirmBtn.disabled = !ready;
+
+      if (!selectedDate && !selectedSlot) {
+        calPickEl.textContent = 'Elige un día, hora y servicio';
+      } else if (selectedDate && !selectedSlot) {
+        calPickEl.innerHTML = `<b>${formatDate(selectedDate)}</b> · falta la hora`;
+      } else if (!selectedDate && selectedSlot) {
+        calPickEl.innerHTML = `<b>${selectedSlot}</b> · falta el día`;
+      } else if (!hasService) {
+        calPickEl.innerHTML = `<b>${formatDate(selectedDate)} · ${selectedSlot}</b> · elige un servicio`;
+      } else if (!hasName || !hasPhone) {
+        calPickEl.innerHTML = `<b>${formatDate(selectedDate)} · ${selectedSlot}</b> · faltan tus datos`;
+      } else {
+        calPickEl.innerHTML = `<b>${formatDate(selectedDate)} · ${selectedSlot}</b> · todo listo ✓`;
+      }
+    }
+
+    function formatDate(date) {
+      return `${DIAS[date.getDay()]} ${date.getDate()} de ${MESES[date.getMonth()]}`;
+    }
+
+    calConfirmBtn.addEventListener('click', () => {
+      if (calConfirmBtn.disabled) return;
+      const msg = `Hola 👋 Quiero reservar una cita en *BarberKing*\n\n📅 *Fecha:* ${formatDate(selectedDate)}\n🕐 *Hora:* ${selectedSlot}\n✂️ *Servicio:* ${serviceSelect.value}\n\n👤 *Nombre:* ${nameInput.value.trim()}\n📞 *Teléfono:* ${phoneInput.value.trim()}\n\n¡Gracias!`;
+      window.open(waUrl(msg), '_blank', 'noopener');
+    });
+
+    renderCalendar();
+    updatePick();
+
+    // ============================================
+    // FLOATING BARBER TOOLS BACKGROUND
+    // Subtle barbershop silhouettes drifting upward
+    // ============================================
+    if (!reducedMotion) {
+      const floatingContainer = document.getElementById('floatingIcons');
+      const TOOL_COUNT = 12;
+      const TOOL_SVGS = [
+        // Scissors
+        `<svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="15" cy="42" r="8"/><circle cx="45" cy="42" r="8"/><line x1="21" y1="36" x2="45" y2="12"/><line x1="39" y1="36" x2="15" y2="12"/></svg>`,
+        // Comb
+        `<svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="15" width="40" height="10" rx="3"/><line x1="16" y1="25" x2="16" y2="45"/><line x1="22" y1="25" x2="22" y2="45"/><line x1="28" y1="25" x2="28" y2="45"/><line x1="34" y1="25" x2="34" y2="45"/><line x1="40" y1="25" x2="40" y2="45"/><line x1="46" y1="25" x2="46" y2="38"/></svg>`,
+        // Straight razor
+        `<svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="24" width="25" height="12" rx="2"/><path d="M35 24 L55 30 L35 36"/></svg>`,
+        // Barber pole
+        `<svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><rect x="20" y="8" width="20" height="44" rx="10"/><ellipse cx="30" cy="8" rx="10" ry="3"/><ellipse cx="30" cy="52" rx="10" ry="3"/><line x1="22" y1="18" x2="38" y2="14"/><line x1="21" y1="28" x2="39" y2="24"/><line x1="21" y1="38" x2="39" y2="34"/></svg>`,
+        // Shaving brush
+        `<svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><rect x="22" y="28" width="16" height="24" rx="4"/><ellipse cx="30" cy="26" rx="12" ry="9"/><path d="M20 22 Q30 8 40 22"/></svg>`,
+        // Hair dryer
+        `<svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><ellipse cx="22" cy="28" rx="14" ry="12"/><rect x="32" y="22" width="20" height="12" rx="3"/><line x1="36" y1="34" x2="36" y2="48"/><line x1="30" y1="48" x2="42" y2="48"/><circle cx="22" cy="28" r="5"/></svg>`,
+        // Crown
+        `<svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><path d="M10 38 L18 15 L26 30 L34 10 L42 30 L50 15 L50 38"/><line x1="10" y1="38" x2="50" y2="38"/><rect x="10" y="38" width="40" height="6" rx="1"/></svg>`,
+        // Mustache
+        `<svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><path d="M8 30 Q15 20 22 28 Q27 34 30 30 Q33 34 38 28 Q45 20 52 30 Q48 40 38 36 Q33 34 30 38 Q27 34 22 36 Q12 40 8 30"/></svg>`
+      ];
+
+      function spawnTool() {
+        const div = document.createElement('div');
+        div.className = 'float-tool';
+        const size = 30 + Math.random() * 40;
+        div.style.width = size + 'px';
+        div.style.height = size + 'px';
+        div.style.left = (Math.random() * 100) + '%';
+        const duration = 25 + Math.random() * 35;
+        div.style.animationDuration = duration + 's';
+        div.style.animationDelay = (Math.random() * -duration) + 's';
+        div.innerHTML = TOOL_SVGS[Math.floor(Math.random() * TOOL_SVGS.length)];
+        floatingContainer.appendChild(div);
+
+        // Cleanup after animation ends to prevent DOM bloat
+        div.addEventListener('animationend', () => {
+          div.remove();
+          spawnTool();
+        });
+      }
+
+      for (let i = 0; i < TOOL_COUNT; i++) {
+        spawnTool();
+      }
+    }
+
+    // ============================================
+    // MOBILE — price card hover animations
+    // ============================================
+    if (window.matchMedia('(hover: none)').matches && 'IntersectionObserver' in window) {
+      const cardObserver = new IntersectionObserver(entries => {
+        entries.forEach(e => e.target.classList.toggle('animate', e.isIntersecting));
+      }, { threshold: 0.55 });
+      document.querySelectorAll('.price-card').forEach(c => cardObserver.observe(c));
+    }
+  </script>
+</body>
+</html>
